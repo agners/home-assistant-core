@@ -124,6 +124,24 @@ async def test_legacy_energy_issue(
     assert (issue is not None) is issue_expected
 
 
+@pytest.mark.parametrize("entry_options", [{CONF_LEGACY_ENERGY: True}])
+@pytest.mark.usefixtures("mock_iotawatt")
+async def test_legacy_energy_issue_details(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    issue_registry: ir.IssueRegistry,
+) -> None:
+    """Test the legacy energy issue is a fixable deprecation of the entry."""
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    issue = issue_registry.async_get_issue(DOMAIN, f"legacy_energy_{entry.entry_id}")
+    assert issue is not None
+    assert issue.breaks_in_ha_version == "2027.7.0"
+    assert issue.config_entry_id == entry.entry_id
+    assert issue.is_fixable
+
+
 @pytest.mark.parametrize("entry_options", [{CONF_LEGACY_ENERGY: False}])
 async def test_legacy_entities_removed(
     hass: HomeAssistant,

@@ -17,6 +17,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> 
             hass,
             DOMAIN,
             f"legacy_energy_{entry.entry_id}",
+            breaks_in_ha_version="2027.7.0",
             config_entry_id=entry.entry_id,
             data={"entry_id": entry.entry_id},
             is_fixable=True,
