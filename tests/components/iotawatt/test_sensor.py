@@ -145,6 +145,39 @@ async def test_last_reset_follows_new_period(
     assert state.attributes[ATTR_LAST_RESET] == "2026-11-15T00:00:00"
 
 
+async def test_sensor_lifetime_energy(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    entity_registry: er.EntityRegistry,
+    mock_iotawatt: MagicMock,
+    entry: MockConfigEntry,
+) -> None:
+    """Test lifetime energy sensors are meter readings."""
+    mock_iotawatt.getSensors.return_value["sensors"]["my_lifetime_key"] = (
+        LIFETIME_INPUT_SENSOR
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # A coordinator update must not turn the datalog start into last_reset.
+    freezer.tick(timedelta(seconds=30))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    state = hass.states.get("sensor.test_device_my_sensor_wh_lifetime")
+    assert state is not None
+    assert state.state == "100.0"
+    assert state.attributes[ATTR_STATE_CLASS] is SensorStateClass.TOTAL
+    assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == UnitOfEnergy.WATT_HOUR
+    assert state.attributes[ATTR_DEVICE_CLASS] == SensorDeviceClass.ENERGY
+    assert state.attributes["metering_since"] == "2023-07-20T12:52:00"
+    assert "last_reset" not in state.attributes
+
+    reg_entry = entity_registry.async_get("sensor.test_device_my_sensor_wh_lifetime")
+    assert reg_entry is not None
+    assert reg_entry.unique_id == "mock-mac-input-1-WattHours-lifetime"
+
+
 async def test_output_sensor_not_attached_to_device(
     hass: HomeAssistant,
     device_registry: dr.DeviceRegistry,
@@ -196,29 +229,3 @@ async def test_sensor_type_output_reactive_power(
         == UnitOfReactivePower.VOLT_AMPERE_REACTIVE
     )
     assert state.attributes[ATTR_DEVICE_CLASS] == SensorDeviceClass.REACTIVE_POWER
-
-
-async def test_sensor_lifetime_energy(
-    hass: HomeAssistant,
-    entity_registry: er.EntityRegistry,
-    mock_iotawatt: MagicMock,
-) -> None:
-    """Test lifetime energy sensors are meter readings."""
-    mock_iotawatt.getSensors.return_value["sensors"]["my_lifetime_key"] = (
-        LIFETIME_INPUT_SENSOR
-    )
-    assert await async_setup_component(hass, DOMAIN, {})
-    await hass.async_block_till_done()
-
-    state = hass.states.get("sensor.test_device_my_sensor_wh_lifetime")
-    assert state is not None
-    assert state.state == "100.0"
-    assert state.attributes[ATTR_STATE_CLASS] is SensorStateClass.TOTAL
-    assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == UnitOfEnergy.WATT_HOUR
-    assert state.attributes[ATTR_DEVICE_CLASS] == SensorDeviceClass.ENERGY
-    assert state.attributes["metering_since"] == "2023-07-20T12:52:00"
-    assert "last_reset" not in state.attributes
-
-    reg_entry = entity_registry.async_get("sensor.test_device_my_sensor_wh_lifetime")
-    assert reg_entry is not None
-    assert reg_entry.unique_id == "mock-mac-input-1-WattHours-lifetime"
