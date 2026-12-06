@@ -109,6 +109,8 @@ async def test_form_auth(hass: HomeAssistant) -> None:
         "username": "mock-user",
         "password": "mock-pass",
     }
+    assert result4["result"].minor_version == 2
+    assert result4["result"].options == {}
 
 
 async def test_form_cannot_connect(hass: HomeAssistant) -> None:
@@ -193,7 +195,7 @@ async def test_new_entry_defaults_to_lifetime_sensors(hass: HomeAssistant) -> No
     with (
         patch(
             "homeassistant.components.iotawatt.async_setup_entry",
-            return_value=True,
+            return_value=None,
         ),
         patch(
             "homeassistant.components.iotawatt.config_flow.Iotawatt.connect",
@@ -206,5 +208,6 @@ async def test_new_entry_defaults_to_lifetime_sensors(hass: HomeAssistant) -> No
         await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["result"].version == 2
+    assert result["result"].version == 1
+    assert result["result"].minor_version == 2
     assert result["result"].options == {}

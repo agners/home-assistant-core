@@ -31,7 +31,7 @@
         },
         "step": {
           "confirm": {
-            "description": "The IoTaWatt integration now provides lifetime energy sensors: meter readings counting since the beginning of the device datalog. These are more robust than the legacy period energy sensors, which reset at device-local midnight and will be removed in a future release.\n\nIf the legacy energy sensors of {name} are used in the Energy dashboard or in automations, replace them with the new lifetime energy sensors first.\n\nSubmitting removes the legacy period energy sensors of {name}. Already recorded long-term statistics remain available.",
+            "description": "The IoTaWatt integration now provides lifetime energy sensors, which count energy since the beginning of the device datalog. The legacy period energy sensors of {name} reset at device-local midnight and will be removed.\n\nTo switch:\n1. Replace the legacy energy sensors of {name} with the lifetime energy sensors in the Energy dashboard and in automations.\n2. Select **Submit** to remove the legacy energy sensors.\n\nThe long-term statistics already recorded for the legacy sensors are kept, but they are not carried over to the lifetime sensors. The Energy dashboard shows the history of the lifetime sensors from the time they were added.",
             "title": "Switch to the lifetime energy sensors"
           }
         }

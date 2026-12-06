@@ -17,6 +17,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> 
             hass,
             DOMAIN,
             f"legacy_energy_{entry.entry_id}",
+            breaks_in_ha_version="2027.7.0",
+            config_entry_id=entry.entry_id,
             data={"entry_id": entry.entry_id},
             is_fixable=True,
             severity=ir.IssueSeverity.WARNING,
@@ -35,21 +37,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> None:
     """Migrate a config entry."""
-    if entry.version == 1:
+    if entry.version == 1 and entry.minor_version < 2:
         # Entries from before the lifetime energy sensors keep the period sensors.
         hass.config_entries.async_update_entry(
-            entry, options={**entry.options, CONF_LEGACY_ENERGY: True}, version=2
+            entry, options={**entry.options, CONF_LEGACY_ENERGY: True}, minor_version=2
         )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> None:
     """Unload a config entry."""
     await hass.config_entries.async_unload_platforms_or_raise(entry, PLATFORMS)
-
-
-async def async_remove_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> None:
-    """Remove a config entry."""
-    ir.async_delete_issue(hass, DOMAIN, f"legacy_energy_{entry.entry_id}")
 
 
 @callback
