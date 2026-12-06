@@ -206,5 +206,6 @@ async def test_new_entry_defaults_to_lifetime_sensors(hass: HomeAssistant) -> No
         await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["result"].version == 2
+    assert result["result"].version == 1
+    assert result["result"].minor_version == 2
     assert result["result"].options == {}

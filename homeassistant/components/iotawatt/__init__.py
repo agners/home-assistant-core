@@ -36,10 +36,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: IotawattConfigEntry) -> None:
     """Migrate a config entry."""
-    if entry.version == 1:
+    if entry.version == 1 and entry.minor_version < 2:
         # Entries from before the lifetime energy sensors keep the period sensors.
         hass.config_entries.async_update_entry(
-            entry, options={**entry.options, CONF_LEGACY_ENERGY: True}, version=2
+            entry, options={**entry.options, CONF_LEGACY_ENERGY: True}, minor_version=2
         )
 
 
