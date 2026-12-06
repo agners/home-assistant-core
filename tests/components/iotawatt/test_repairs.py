@@ -26,7 +26,7 @@ async def test_legacy_energy_fix_flow(
     issue_registry: ir.IssueRegistry,
 ) -> None:
     """Test the fix flow switches the entry to the lifetime energy sensors."""
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert await async_setup_component(hass, "repairs", {})
 
@@ -53,7 +53,7 @@ async def test_legacy_energy_fix_flow_entry_removed(
     issue_registry: ir.IssueRegistry,
 ) -> None:
     """Test the fix flow aborts if the entry is removed while it is open."""
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert await async_setup_component(hass, "repairs", {})
 

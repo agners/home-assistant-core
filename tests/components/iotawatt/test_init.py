@@ -11,7 +11,6 @@ from homeassistant.components.iotawatt.const import CONF_LEGACY_ENERGY, DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
-from homeassistant.setup import async_setup_component
 
 from . import INPUT_SENSOR
 
@@ -21,7 +20,7 @@ async def test_setup_unload(
 ) -> None:
     """Test we can setup and unload an entry."""
     mock_iotawatt.getSensors.return_value["sensors"]["my_sensor_key"] = INPUT_SENSOR
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(entry.entry_id)
 
@@ -31,7 +30,7 @@ async def test_setup_connection_failed(
 ) -> None:
     """Test connection error during startup."""
     mock_iotawatt.connect.side_effect = httpx2.ConnectError("")
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert not await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
@@ -41,7 +40,7 @@ async def test_setup_auth_failed(
 ) -> None:
     """Test auth error during startup."""
     mock_iotawatt.connect.return_value = False
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert not await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
@@ -53,7 +52,7 @@ async def test_setup_update_failed(
     mock_iotawatt.update.side_effect = httpx2.HTTPStatusError(
         "", request=MagicMock(), response=MagicMock()
     )
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert not await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.SETUP_RETRY
 
@@ -92,7 +91,7 @@ async def test_migrate_entry(
         minor_version=minor_version,
     )
     entry.add_to_hass(hass)
-    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     assert entry.state is expected_state
@@ -117,7 +116,7 @@ async def test_legacy_energy_issue(
     issue_expected: bool,
 ) -> None:
     """Test the legacy energy repair issue tracks the config entry option."""
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     issue = issue_registry.async_get_issue(DOMAIN, f"legacy_energy_{entry.entry_id}")
@@ -156,7 +155,7 @@ async def test_legacy_entities_removed(
     lifetime = entity_registry.async_get_or_create(
         "sensor", DOMAIN, "mock-mac-input-1-WattHours-lifetime", config_entry=entry
     )
-    assert await async_setup_component(hass, DOMAIN, {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
     assert entity_registry.async_get(legacy.entity_id) is None
@@ -185,7 +184,7 @@ async def test_api_energy_sensor_flags(
         instance.connect = AsyncMock(return_value=True)
         instance.update = AsyncMock()
         instance.getSensors.return_value = {"sensors": {}}
-        assert await async_setup_component(hass, DOMAIN, {})
+        assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
     assert (
